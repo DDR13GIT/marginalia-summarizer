@@ -1,0 +1,319 @@
+/**
+ * Marginalia - ink-in-the-margin styling.
+ *
+ * Aesthetic: a reader penciling notes in the margin of a long article. Warm
+ * paper, fountain-pen ink, a real handwriting face (Marginalia Hand / Caveat,
+ * bundled). No floating sidebar, no neon, no glow. The only chrome is a quiet
+ * control rail at the bottom; everything else is ink on the page.
+ *
+ * Color is OKLCH, neutrals tinted warm (hue ~95). Ink is a deep blue-black.
+ */
+
+:root {
+  --mg-ink: oklch(0.34 0.055 256);
+  --mg-ink-soft: oklch(0.52 0.04 256);
+  --mg-ink-faint: oklch(0.64 0.03 256);
+  --mg-paper: oklch(0.985 0.008 95);
+  --mg-paper-edge: oklch(0.88 0.012 95);
+  --mg-wash: oklch(0.93 0.075 96 / 0.5);
+  --mg-accent: oklch(0.58 0.1 256);
+  --mg-good: oklch(0.6 0.11 150);
+  --mg-warn: oklch(0.66 0.12 70);
+}
+
+body.marginalia-active { scroll-behavior: smooth; }
+
+/* ----- Ink layer (document-coordinate notes) ----- */
+.marginalia-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+}
+
+.mg-note {
+  position: absolute;
+  pointer-events: auto;
+  font-family: 'Marginalia Hand', 'Segoe Print', 'Bradley Hand', cursive;
+  color: var(--mg-ink);
+  box-sizing: border-box;
+}
+
+/* Finished notes: pure ink, no box, faintly hand-tilted. */
+.mg-note-done {
+  animation: mgInk 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mg-note-done .mg-ink {
+  font-size: 21px;
+  line-height: 1.35;
+  letter-spacing: 0.2px;
+  transform: rotate(-0.5deg);
+  padding-left: 14px;
+  border-left: 1px solid var(--mg-paper-edge);
+}
+.mg-note-left .mg-ink {
+  border-left: none;
+  border-right: 1px solid var(--mg-paper-edge);
+  padding-left: 0;
+  padding-right: 14px;
+  text-align: right;
+  transform: rotate(0.5deg);
+}
+
+@keyframes mgInk {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Active note: a small slip of paper to write on. */
+.mg-note-active {
+  background: var(--mg-paper);
+  border: 1px solid var(--mg-paper-edge);
+  border-radius: 4px;
+  padding: 14px 15px 12px;
+  box-shadow: 0 1px 0 oklch(0.8 0.01 95 / 0.6), 0 10px 24px -16px oklch(0.3 0.03 256 / 0.5);
+  animation: mgSlip 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes mgSlip {
+  from { opacity: 0; transform: translateY(8px) rotate(-0.6deg); }
+  to   { opacity: 1; transform: translateY(0) rotate(0); }
+}
+.mg-note-quiet {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 4px 0 4px 14px;
+  border-left: 1px solid var(--mg-paper-edge);
+}
+
+.mg-aside {
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--mg-ink-faint);
+  transform: rotate(-0.4deg);
+}
+
+.mg-cue {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: var(--mg-ink-faint);
+  margin: 2px 0 5px;
+}
+.mg-cue + .mg-field { margin-bottom: 12px; }
+
+.mg-field { margin-bottom: 2px; }
+
+.mg-write {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-family: 'Marginalia Hand', 'Segoe Print', 'Bradley Hand', cursive;
+  font-size: 22px;
+  line-height: 1.4;
+  color: var(--mg-ink);
+  resize: none;
+  overflow: hidden;
+  padding: 0;
+  /* Ruled baseline, like writing on lined paper. */
+  background-image: linear-gradient(var(--mg-paper-edge) 1px, transparent 1px);
+  background-size: 100% 1.4em;
+  background-position: 0 1.32em;
+  box-sizing: border-box;
+}
+.mg-write:focus { outline: none; }
+.mg-write::placeholder {
+  color: var(--mg-ink-faint);
+  opacity: 0.7;
+  font-style: italic;
+}
+
+.mg-meta {
+  margin-top: 4px;
+  min-height: 14px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.mg-hint {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--mg-ink-faint);
+}
+.mg-hint.low { color: var(--mg-warn); }
+.mg-hint.over { color: var(--mg-warn); }
+.mg-hint.ok { color: var(--mg-good); }
+
+.mg-guard { margin-top: 8px; }
+.mg-reveal { padding: 0; }
+.mg-reveal:disabled { opacity: 0.45; cursor: default; }
+.mg-reveal.done { color: var(--mg-good); }
+.mg-guard-body { margin-top: 10px; }
+
+/* ----- Current passage marker: a soft highlighter wash, no glow, no reflow ----- */
+.marginalia-highlight {
+  background: linear-gradient(var(--mg-wash), var(--mg-wash)) !important;
+  border-radius: 2px;
+  box-decoration-break: clone;
+  transition: background-color 0.3s ease;
+  scroll-margin: 140px;
+}
+
+/* Focus mask: everything but the current passage recedes, forcing recall. */
+.marginalia-blur {
+  filter: blur(3px) saturate(0.7);
+  opacity: 0.45;
+  transition: filter 0.35s ease, opacity 0.35s ease;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ----- Bottom control rail ----- */
+.marginalia-bar {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483600;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 9px 12px 9px 18px;
+  background: var(--mg-paper);
+  border: 1px solid var(--mg-paper-edge);
+  border-radius: 999px;
+  box-shadow: 0 12px 32px -14px oklch(0.3 0.03 256 / 0.55);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--mg-ink);
+  max-width: calc(100vw - 32px);
+  animation: mgRise 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes mgRise {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+.mg-bar-progress { display: flex; align-items: center; gap: 10px; }
+.mg-step {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mg-ink-soft);
+  white-space: nowrap;
+}
+.mg-track {
+  width: 84px;
+  height: 4px;
+  background: var(--mg-paper-edge);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.mg-track-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--mg-accent);
+  border-radius: 2px;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mg-bar-actions { display: flex; align-items: center; gap: 6px; }
+.mg-ghost {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mg-ink-soft);
+  background: transparent;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+.mg-ghost:hover:not(:disabled) { background: oklch(0.92 0.012 95); color: var(--mg-ink); }
+.mg-ghost:disabled { opacity: 0.35; cursor: default; }
+
+.mg-go {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mg-paper);
+  background: var(--mg-ink);
+  border: none;
+  padding: 9px 20px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), opacity 0.18s ease;
+}
+.mg-go:hover:not(:disabled) { transform: translateY(-1px); }
+.mg-go:disabled { opacity: 0.3; cursor: default; }
+
+.mg-bar-meta { display: flex; align-items: center; gap: 4px; padding-left: 6px; border-left: 1px solid var(--mg-paper-edge); }
+.mg-link {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mg-ink-faint);
+  background: transparent;
+  border: none;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+.mg-link:hover { color: var(--mg-ink); }
+
+/* ----- Review panel (floats above the rail) ----- */
+.mg-review-panel {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(440px, calc(100vw - 32px));
+  max-height: 50vh;
+  overflow-y: auto;
+  background: var(--mg-paper);
+  border: 1px solid var(--mg-paper-edge);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 18px 40px -18px oklch(0.3 0.03 256 / 0.6);
+}
+.mg-review-panel.hidden { display: none; }
+
+.mg-rev-item { display: flex; gap: 12px; padding: 11px 4px; border-bottom: 1px solid var(--mg-paper-edge); }
+.mg-rev-item:last-child { border-bottom: none; }
+.mg-rev-n {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: oklch(0.92 0.012 95);
+  color: var(--mg-ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mg-rev-text { flex: 1; }
+.mg-rev-cum, .mg-rev-loc {
+  font-family: 'Marginalia Hand', 'Segoe Print', cursive;
+  font-size: 18px;
+  line-height: 1.35;
+  color: var(--mg-ink);
+}
+.mg-rev-cum { color: var(--mg-ink-soft); margin-bottom: 3px; }
+.mg-empty { text-align: center; color: var(--mg-ink-faint); font-size: 13px; padding: 18px; }
+
+.hidden { display: none !important; }
+
+/* Scrollbars */
+.mg-review-panel::-webkit-scrollbar { width: 6px; }
+.mg-review-panel::-webkit-scrollbar-thumb { background: var(--mg-paper-edge); border-radius: 3px; }
+
+/* Small screens: notes can collide with text, so let the rail carry the load. */
+@media (max-width: 860px) {
+  .mg-note-done { display: none; }
+  .mg-note-active { left: 8px !important; right: 8px; width: auto !important; }
+}
