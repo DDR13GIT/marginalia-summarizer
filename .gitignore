@@ -9,3 +9,8 @@ Thumbs.db
 
 # Node (not used, but guard against accidental installs)
 node_modules/
+
+# Build artifacts and signing key (never commit)
+build/
+dist/
+*.pem
